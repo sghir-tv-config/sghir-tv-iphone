@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sghir Tube">
+<title>Sghir Tube</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{--night:#0b0c10;--card:#1b1f27;--red:#ff3355;--soft:#a8adba;--line:#252932}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--night);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;
+       display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+  header{height:54px;display:flex;align-items:center;gap:8px;padding:0 12px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:600;letter-spacing:-.2px}
+  .brand b{color:var(--red);font-weight:600}
+  .brand svg{width:26px;height:26px;display:block}
+  .spacer{flex:1}
+  button{background:none;border:0;color:var(--soft);font:inherit;cursor:pointer}
+  .icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px}
+  .icon:active{background:#ffffff14}
+  main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 8px}
+  .hello{padding:10px 16px 6px}
+  .hello h1{font-size:22px;font-weight:600}
+  .hello p{color:var(--soft);font-size:13px;padding-top:4px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;height:34px;padding:0 16px;border-radius:17px;background:var(--card);color:var(--soft);
+        font-size:14px;font-weight:600;display:flex;align-items:center}
+  .chip.on{background:var(--red);color:#fff}
+  .row{display:flex;align-items:center;gap:14px;padding:13px 16px}
+  .row:active{background:#ffffff0d}
+  .row .glyph{width:38px;height:38px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--red);flex:0 0 auto}
+  .row .t{font-size:16px;font-weight:600}
+  .row .s{font-size:12px;color:var(--soft);padding-top:2px}
+  .note{padding:14px 16px;color:var(--soft);font-size:12px;line-height:1.5}
+  nav{height:62px;flex:0 0 auto;border-top:1px solid var(--line);background:#14161c;display:flex;padding:5px 0}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+        color:var(--soft);font-size:11px;font-weight:500;text-decoration:none}
+  nav a.on{color:#fff}
+  nav a.on svg{color:var(--red)}
+  nav svg{width:23px;height:23px}
+  .sheet{position:fixed;inset:0;background:#00000099;display:none;align-items:flex-start;justify-content:center;padding:70px 16px 0;z-index:20}
+  .sheet.open{display:flex}
+  .sheet form{background:var(--card);border-radius:20px;padding:14px;width:100%;max-width:420px}
+  .sheet input{width:100%;height:48px;border-radius:14px;border:0;background:#20242d;color:#fff;font-size:16px;padding:0 14px}
+  .sheet .go{margin-top:10px;width:100%;height:46px;border-radius:14px;background:var(--red);color:#fff;font-weight:600;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4,5.4L15.8,1.1Q16.5,0.9 17.2,1.2L22,3.6L8.7,8.6L4,11Z" fill="#FF4761"/><path d="M4,5.4L20,12.7L20,18.5L4,11.2Z" fill="#C6173E"/><path d="M20,12.7L20,18.5L8.4,22.9Q7.7,23.1 7,22.8L2,20.4L15.6,15.3Z" fill="#FF3057"/></svg>
+    Sghir<b>Tube</b>  </div>
+  <div class="spacer"></div>
+  <button class="icon" id="search" aria-label="Rechercher">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.6" cy="10.6" r="6.8"/><path d="M15.6,15.7L20.4,20.5" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<main id="main"></main>
+
+<nav>
+  <a href="#" data-tab="videos" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M10.4,8.9L15.6,12L10.4,15.1Z" fill="currentColor" stroke="none"/></svg>
+    Vidéos
+  </a>
+  <a href="#" data-tab="shorts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.6,3.4L7.9,5.6Q5.1,6.7 6.2,9.5L9.9,19.1Q11,21.9 13.8,20.8L19.5,18.6"/><path d="M6.2,9.5L14.5,6.3Q17.3,5.2 18.4,8L21.4,15.6Q22.5,18.4 19.7,19.5L11.4,22.7"/><path d="M10.6,9.9L15.1,13.3L10.1,15.2Z" fill="currentColor" stroke="none"/></svg>
+    Shorts
+  </a>
+  <a href="#" data-tab="music">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9,17.5L9,6.2L19.5,4L19.5,15.3"/><ellipse cx="9" cy="17.6" rx="3.4" ry="3" fill="currentColor" stroke="none"/><ellipse cx="19.5" cy="15.4" rx="3.4" ry="3" fill="currentColor" stroke="none"/></svg>
+    Musique
+  </a>
+</nav>
+
+<div class="sheet" id="sheet">
+  <form id="form">
+    <input id="q" type="search" placeholder="Rechercher sur Sghir Tube" autocomplete="off" enterkeyhint="search">
+    <button class="go" type="submit">Chercher</button>
+  </form>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MUSIC_CHIPS=[
+    {label:"ترند", q:"أغاني مغربية جديدة"},
+    {label:"راي",  q:"راي مغربي"},
+    {label:"راب",  q:"راب مغربي"},
+    {label:"شعبي", q:"شعبي مغربي"},
+    {label:"أمازيغي", q:"أغاني أمازيغية"},
+    {label:"كناوة", q:"موسيقى كناوة"},
+    {label:"أندلسي", q:"موسيقى أندلسية"},
+    {label:"وطني", q:"أغاني وطنية مغربية"}
+  ];
+  var YT="https://m.youtube.com/";
+  var main=document.getElementById("main");
+  var tab="videos";
+  var chip=0;
+
+  function go(url){ location.href=url; }
+  function music(q){ go("https://music.youtube.com/search?q="+encodeURIComponent(q)); }
+  function row(glyph,title,sub,action){
+    var d=document.createElement("div");
+    d.className="row";
+    d.innerHTML='<div class="glyph">'+glyph+'</div><div><div class="t"></div><div class="s"></div></div>';
+    d.querySelector(".t").textContent=title;
+    d.querySelector(".s").textContent=sub||"";
+    d.addEventListener("click",action);
+    return d;
+  }
+  var ICON={
+    play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8,5.5L19,12L8,18.5Z"/></svg>',
+    short:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="4"/><path d="M11,10L14.5,12L11,14Z" fill="currentColor" stroke="none"/></svg>',
+    note:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9,17.5L9,6.2L19.5,4L19.5,15.3"/><ellipse cx="9" cy="17.6" rx="3.4" ry="3" fill="currentColor" stroke="none"/><ellipse cx="19.5" cy="15.4" rx="3.4" ry="3" fill="currentColor" stroke="none"/></svg>'
+  };
+
+  function render(){
+    main.innerHTML="";
+    if(tab==="videos"){
+      var h=document.createElement("div"); h.className="hello";
+      h.innerHTML='<h1>Vidéos</h1><p>Tout YouTube, dans Sghir Tube.</p>';
+      main.appendChild(h);
+      main.appendChild(row(ICON.play,"Accueil YouTube","Les vidéos du moment",function(){go(YT)}));
+      main.appendChild(row(ICON.play,"Tendances musique","Ce qui passe maintenant",function(){go("https://m.youtube.com/feed/trending")}));
+      main.appendChild(row(ICON.play,"Mes abonnements","Seulement si tu es connecté sur YouTube",function(){go("https://m.youtube.com/feed/subscriptions")}));
+    }
+    if(tab==="shorts"){
+      var h2=document.createElement("div"); h2.className="hello";
+      h2.innerHTML='<h1>Shorts</h1><p>Plein écran, un swipe à la fois.</p>';
+      main.appendChild(h2);
+      main.appendChild(row(ICON.short,"Ouvrir les Shorts","Le fil vertical de YouTube",function(){go("https://m.youtube.com/shorts")}));
+    }
+    if(tab==="music"){
+      var h3=document.createElement("div"); h3.className="hello";
+      h3.innerHTML='<h1>Musique</h1><p>Choisis un style, YouTube Music s\'ouvre dessus.</p>';
+      main.appendChild(h3);
+      var box=document.createElement("div"); box.className="chips";
+      MUSIC_CHIPS.forEach(function(c,i){
+        var b=document.createElement("div");
+        b.className="chip"+(i===chip?" on":"");
+        b.textContent=c.label;
+        b.addEventListener("click",function(){chip=i;music(c.q)});
+        box.appendChild(b);
+      });
+      main.appendChild(box);
+      MUSIC_CHIPS.forEach(function(c,i){
+        main.appendChild(row(ICON.note,c.label,"YouTube Music",function(){music(c.q)}));
+      });
+    }
+    var n=document.createElement("div"); n.className="note";
+    n.textContent="Sghir Tube ouvre les pages YouTube dans ton navigateur. Les vidéos et les publicités restent celles de YouTube.";
+    main.appendChild(n);
+  }
+  document.querySelectorAll("nav a").forEach(function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      tab=a.getAttribute("data-tab");
+      document.querySelectorAll("nav a").forEach(function(x){x.classList.toggle("on",x===a)});
+      render();
+    });
+  });
+  var sheet=document.getElementById("sheet"), form=document.getElementById("form"), input=document.getElementById("q");
+  document.getElementById("search").addEventListener("click",function(){
+    sheet.classList.add("open"); input.value=""; input.focus();
+  });
+  sheet.addEventListener("click",function(e){ if(e.target===sheet) sheet.classList.remove("open"); });
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var q=input.value.trim();
+    if(!q) return;
+    sheet.classList.remove("open");
+    if(tab==="music") music(q); else go("https://m.youtube.com/results?search_query="+encodeURIComponent(q));
+  });
+  render();
+})();
+</script>
+</body>
+</html>
